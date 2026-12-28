@@ -68,7 +68,7 @@ export default function LightPollutionInfo({ data, spot }: LightPollutionInfoPro
           </span>
           <span className="block font-bold">{spot.place && !spot.place.name && <> {spot.place.label}</>}.</span>
           {/* a block span, not a div: divs aren't allowed inside the <p> */}
-          <span className="block">This site's sky brightness is approximately:{" "}</span>
+          <span className="block">This site&apos;s sky brightness is approximately:{" "}</span>
         </motion.p>
         <motion.div variants={infoItemVariants} className={`text-sm lg:text-base font-bold ${bortleToColor(spot.bortle)}`}>
           {idealBortleDescription} ({spot.bortle})

@@ -194,6 +194,11 @@ def get_coordinate(name):
   value = request.args.get(name, type=float)
   return value if value is not None and np.isfinite(value) else None
 
+# for uptime pings (e.g. the keep-alive workflow): cheap, no raster or Photon work
+@app.route("/health")
+def health():
+  return "ok"
+
 @app.route("/")
 @cross_origin()
 def index():

@@ -239,3 +239,10 @@ def test_place_is_rate_limited(client, photon):
     assert place_lookup(client).status_code == 200
 
   assert place_lookup(client).status_code == 429
+
+def test_health_check(client, photon):
+  response = client.get("/health")
+
+  assert response.status_code == 200
+  assert response.get_data(as_text=True) == "ok"
+  assert photon["calls"] == []

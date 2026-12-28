@@ -26,9 +26,10 @@ NEAR_USER = place(-70.6500, 42.6700, "Pingree Park")
 BRIGHT = place(-70.7000, 42.6000, "Bright Park")
 
 class FakeResponse:
-  def __init__(self, status_code=200, data=None):
+  def __init__(self, status_code=200, data=None, text=""):
     self.status_code = status_code
     self.data = data
+    self.text = text
 
   def json(self):
     return self.data

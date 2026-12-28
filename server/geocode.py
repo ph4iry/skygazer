@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import threading
@@ -33,6 +34,9 @@ PLACE_LIMIT = 25
 WATER_PLACE = re.compile(r"\b(marine|underwater)\b", re.IGNORECASE)
 # numbered campground pads and loops ("Site 7", "Campsite 12", "Loop B") aren't destinations
 PLACEHOLDER_PLACE = re.compile(r"^((camp)?site|pad|loop|lot)\s*#?\s*[\w-]{1,4}$", re.IGNORECASE)
+
+# warnings go to stderr, which hosts like Render show in their logs
+logger = logging.getLogger(__name__)
 
 geocode = Blueprint("geocode", __name__)
 limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
@@ -109,13 +113,16 @@ def parse_features(data):
 def photon_get(url, params):
   """Returns Photon's JSON, or None if it couldn't be reached (so callers don't cache it)."""
   if not photon_throttle.acquire():
+    logger.warning("Photon request skipped: outbound throttle is full")
     return None
   try:
     response = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT)
     if response.status_code != 200:
+      logger.warning("Photon returned HTTP %s for %s: %s", response.status_code, url, response.text[:200])
       return None
     return response.json()
-  except (requests.RequestException, ValueError):
+  except (requests.RequestException, ValueError) as error:
+    logger.warning("Photon request to %s failed: %r", url, error)
     return None
 
 def search_photon(query):

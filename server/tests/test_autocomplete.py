@@ -56,7 +56,8 @@ def client(monkeypatch):
   geocode.cache.clear()
   geocode.limiter.reset()
   # don't make tests wait on the outbound throttle
-  monkeypatch.setattr(geocode, "photon_throttle", geocode.Throttle(rate=1000, max_wait=1))
+  monkeypatch.setattr(geocode, "outbound_throttle", geocode.Throttle(rate=1000, max_wait=1))
+  monkeypatch.setattr(geocode, "GEOAPIFY_KEY", None)
   return server.app.test_client()
 
 def get(client, q, ip="1.2.3.4"):
@@ -147,7 +148,7 @@ def test_throttle_spaces_out_calls(monkeypatch):
   assert waits == [0, 0.5, 1.0]
 
 def test_throttled_request_returns_empty_list(client, photon, monkeypatch):
-  monkeypatch.setattr(geocode.photon_throttle, "acquire", lambda: False)
+  monkeypatch.setattr(geocode.outbound_throttle, "acquire", lambda: False)
 
   assert get(client, "1600 penn").get_json() == []
   assert photon["calls"] == []

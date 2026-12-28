@@ -22,6 +22,8 @@ export default function SearchBar({ onPlaceSelect, onReset, showMap, selectedPla
   const [activeIndex, setActiveIndex] = useState(-1);
   // an autocomplete request has been waiting longer than SLOW_MS
   const [slow, setSlow] = useState(false);
+  // which geocoder the API used, for the credit line; the server says so in X-Geocoder
+  const [geocoder, setGeocoder] = useState<'geoapify' | 'photon'>('photon');
 
   // only query while the user is typing; picking a suggestion pauses lookups until they type again
   const typingRef = useRef(false);
@@ -48,6 +50,7 @@ export default function SearchBar({ onPlaceSelect, onReset, showMap, selectedPla
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/autocomplete?q=${encodeURIComponent(q)}`, { signal: controller.signal });
         const data: Suggestion[] = response.ok ? await response.json() : [];
+        setGeocoder(response.headers.get('X-Geocoder') === 'geoapify' ? 'geoapify' : 'photon');
         setSuggestions(data);
         setActiveIndex(-1);
         setOpen(true);
@@ -150,8 +153,16 @@ export default function SearchBar({ onPlaceSelect, onReset, showMap, selectedPla
                 </li>
               );
             })}
-            <li role="presentation" className="px-3 py-1 text-[11px] text-right text-gray-400 border-t border-gray-200">
-              search by Photon · © OpenStreetMap contributors
+            <li
+              role="presentation"
+              // keep focus in the input so the list stays open long enough to follow the link
+              onMouseDown={(e) => e.preventDefault()}
+              className="px-3 py-1 text-[11px] text-right text-gray-400 border-t border-gray-200"
+            >
+              {geocoder === 'geoapify' ? (
+                <>Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer noopener" className="underline hover:text-gray-600">Geoapify</a></>
+              ) : 'search by Photon'}
+              {' · © OpenStreetMap contributors'}
             </li>
           </ul>
         )}

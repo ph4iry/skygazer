@@ -57,7 +57,8 @@ def photon(monkeypatch):
 def reset(monkeypatch):
   geocode.cache.clear()
   geocode.limiter.reset()
-  monkeypatch.setattr(geocode, "photon_throttle", geocode.Throttle(rate=1000, max_wait=1))
+  monkeypatch.setattr(geocode, "outbound_throttle", geocode.Throttle(rate=1000, max_wait=1))
+  monkeypatch.setattr(geocode, "GEOAPIFY_KEY", None)
 
 def bortle_1(lat, lon):
   return 1
